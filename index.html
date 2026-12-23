@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Welcome to Seoulo</title>
+<base target="_blank">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#273A1A;background:#f6f6f2}
+main{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 12px}
+h1{font-size:22px;margin:0;overflow-wrap:anywhere}h2{font-size:18px;margin:0 0 10px}
+section{background:#fff;border:1px solid #dfe0d8;border-radius:12px;padding:16px;margin:0 0 14px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+label.tick{display:flex;gap:10px;font-weight:400;align-items:flex-start}
+input[type=text],input[type=tel]{width:100%;font:inherit;padding:11px;border:1px solid #8b9180;border-radius:8px;background:#fff;color:inherit}
+input[type=file]{width:100%;font:inherit;padding:10px;border:1px dashed #8b9180;border-radius:8px}
+input[type=checkbox]{width:22px;height:22px;flex:none;margin:1px 0 0}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:14px;cursor:pointer}
+button.small{font-size:14px;font-weight:600;padding:9px 12px;background:#ecede6;color:inherit}
+#send{width:100%;background:#273A1A;color:#fff}#send:disabled{opacity:.6}
+:focus-visible{outline:3px solid #c9a400;outline-offset:2px}
+#letter{font-size:14.5px;max-height:340px;overflow:auto;border:1px solid #dfe0d8;border-radius:8px;padding:12px;margin-bottom:12px}
+#letter h1{font-size:17px}#letter h2{font-size:15px;margin:14px 0 4px}
+#letter table{width:100%;border-collapse:collapse}#letter td{border-bottom:1px solid #e4e5de;padding:5px 4px;vertical-align:top}#letter td:first-child{width:42%}
+#pad{width:100%;height:170px;border:1px solid #8b9180;border-radius:8px;background:#fff;touch-action:none;display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 4px}.row label{margin:0}
+.hint{font-size:14px;color:#596050;margin:4px 0 0}
+#err{color:#a31515;font-weight:600;min-height:1.5em;margin:0 0 8px}
+a{color:#22590e}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbwlQRlWzfTreDyctqAHp40amPYU7zkyCjuZIO9cyKpY2AHXnhAfgsVKatJCAYUKT-MU/exec';
+const TOKEN = location.hash.slice(1); // after the #, so it never reaches the web host
+const T = {
+  en: {
+    other: '한국어', hi: 'Welcome to Seoulo', intro: 'This takes about 5 minutes. Have your passport and your VEVO visa check ready.',
+    s1: '1. Your offer letter', full: 'Your full name, as in your passport', sign: 'Sign here with your finger', clear: 'Clear',
+    agree: 'I have read this letter and I accept the offer.',
+    fwis: 'I have opened and read the <a href="https://www.fairwork.gov.au/fwis">Fair Work Information Statement</a>.',
+    s2: '2. Your documents', pass: 'Passport photo page', vevo: 'VEVO visa check (PDF or screenshot)',
+    vevoHint: 'Get it free at <a href="https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/check-conditions-online">VEVO, Home Affairs</a>. Australian or New Zealand citizen? Upload your passport page again.',
+    food: 'Food safety certificate (only if you have one)',
+    s3: '3. Contact details', phone: 'Your mobile number', ecName: 'Emergency contact name', ecRel: 'Relationship to you', ecPhone: 'Emergency contact phone',
+    send: 'Submit', sending: 'Sending... please keep this page open',
+    miss: 'Please complete: ', big: ' is over 8 MB. Please use a smaller file.', type: ': please use a photo or a PDF.', fail: 'It did not send. Please try again. ',
+    doneH: 'All done. Thank you!', done: 'Your signed letter is on its way to your email.',
+    next: '<b>One last step:</b> open the email from <b>Xero</b> and enter your tax file number, bank account and super. Never send those by message or email.',
+    course: 'No food safety certificate yet? Please do the free course <a href="https://dofoodsafely.health.vic.gov.au">Do Food Safely</a> and send Min the certificate.',
+    used: 'This form is already complete. Thank you!', expired: 'This link has expired. Please ask Min for a new one.', bad: 'This link does not work. Please ask Min for a new one.',
+    loading: 'Loading...', offline: 'The page did not load. Please check your internet and open the link again.'
+  },
+  ko: {
+    other: 'English', hi: 'Seoulo에 오신 것을 환영합니다', intro: '약 5분 걸립니다. 여권과 VEVO 비자 확인서를 준비해 주세요.',
+    s1: '1. 근로 계약서 (Offer Letter)', full: '여권에 적힌 영문 이름', sign: '손가락으로 서명해 주세요', clear: '지우기',
+    agree: '계약서를 읽었으며 제안을 수락합니다.',
+    fwis: '<a href="https://www.fairwork.gov.au/fwis">Fair Work 안내문(Information Statement)</a>을 열어서 읽었습니다.',
+    s2: '2. 서류', pass: '여권 사진 페이지', vevo: 'VEVO 비자 확인서 (PDF 또는 캡처)',
+    vevoHint: '<a href="https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/check-conditions-online">VEVO (Home Affairs)</a>에서 무료로 받을 수 있습니다. 호주·뉴질랜드 시민권자는 여권 페이지를 한 번 더 올려 주세요.',
+    food: '식품 안전 수료증 (있는 경우만)',
+    s3: '3. 연락처', phone: '휴대폰 번호', ecName: '비상 연락처 이름', ecRel: '관계', ecPhone: '비상 연락처 전화번호',
+    send: '제출하기', sending: '보내는 중입니다. 화면을 닫지 마세요',
+    miss: '다음 항목을 확인해 주세요: ', big: ' 파일이 8MB를 넘습니다. 더 작은 파일을 사용해 주세요.', type: ': 사진 또는 PDF 파일을 사용해 주세요.', fail: '전송되지 않았습니다. 다시 시도해 주세요. ',
+    doneH: '완료되었습니다. 감사합니다!', done: '서명한 계약서를 이메일로 보내 드립니다.',
+    next: '<b>마지막 단계:</b> <b>Xero</b>에서 온 이메일을 열어 TFN, 은행 계좌, Super 정보를 입력해 주세요. 이 정보는 메시지나 이메일로 보내지 마세요.',
+    course: '식품 안전 수료증이 없다면 무료 교육 <a href="https://dofoodsafely.health.vic.gov.au">Do Food Safely</a>를 수료하고 Min에게 보내 주세요.',
+    used: '이미 제출이 완료되었습니다. 감사합니다!', expired: '링크가 만료되었습니다. Min에게 새 링크를 요청해 주세요.', bad: '사용할 수 없는 링크입니다. Min에게 새 링크를 요청해 주세요.',
+    loading: '불러오는 중입니다...', offline: '페이지를 불러오지 못했습니다. 인터넷 연결을 확인하고 링크를 다시 열어 주세요.'
+  }
+};
+const $ = id => document.getElementById(id);
+const app = $('app');
+let lang = /^ko/i.test(navigator.language) ? 'ko' : 'en';
+let DATA = {}, state = 'loading', inked = false;
+
+// Text nodes carry data-t, so a language switch never clears what was typed or signed.
+const field = (id, type, extra) => `<label for="${id}" data-t="${id}"></label><input id="${id}" type="${type}" ${extra || ''}>`;
+const FORM = `
+<p data-t="intro"></p>
+<section><h2 data-t="s1"></h2><div id="letter" tabindex="0" lang="en"></div>
+  ${field('full', 'text', 'autocomplete="name" maxlength="200"')}
+  <div class="row"><label id="signLabel" data-t="sign"></label><button type="button" class="small" id="clear" data-t="clear"></button></div>
+  <canvas id="pad" role="img" aria-labelledby="signLabel"></canvas>
+  <label class="tick"><input type="checkbox" id="agree"><span data-t="agree"></span></label>
+  <label class="tick"><input type="checkbox" id="fwis"><span data-t="fwis"></span></label></section>
+<section><h2 data-t="s2"></h2>
+  ${field('pass', 'file', 'accept="image/*,application/pdf"')}
+  ${field('vevo', 'file', 'accept="image/*,application/pdf"')}<p class="hint" data-t="vevoHint"></p>
+  ${field('food', 'file', 'accept="image/*,application/pdf"')}</section>
+<section><h2 data-t="s3"></h2>
+  ${field('phone', 'tel', 'autocomplete="tel" maxlength="40"')}${field('ecName', 'text', 'maxlength="100"')}
+  ${field('ecRel', 'text', 'maxlength="60"')}${field('ecPhone', 'tel', 'maxlength="40"')}</section>
+<p id="err" role="alert"></p><button type="button" id="send" data-t="send"></button>`;
+
+function paint() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = T[lang][e.dataset.t]; });
+}
+
+function show() {
+  const body = state === 'open' ? FORM
+    : state === 'sent' ? '<section><p data-t="done"></p><p data-t="next"></p><p data-t="course"></p></section>'
+    : `<section><p data-t="${state === 'done' ? 'used' : state}"></p></section>`;
+  app.innerHTML = `<header><h1 data-t="${state === 'sent' ? 'doneH' : 'hi'}"></h1><button type="button" class="small" id="lang" data-t="other"></button></header>${body}`;
+  $('lang').onclick = () => { lang = lang === 'ko' ? 'en' : 'ko'; paint(); };
+  paint();
+  if (state === 'open') { $('letter').innerHTML = DATA.letter; $('full').value = DATA.name; pad(); $('send').onclick = send; }
+  scrollTo(0, 0);
+}
+
+function pad() {
+  const c = $('pad'), g = c.getContext('2d'), r = c.getBoundingClientRect();
+  c.width = r.width * 2; c.height = r.height * 2; // fixed once: a later resize must not wipe the signature
+  const blank = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); inked = false; }; // white, or the PDF may show it black
+  blank();
+  g.lineWidth = 5; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#111';
+  let on = false;
+  const at = e => { const b = c.getBoundingClientRect(); return [(e.clientX - b.left) * c.width / b.width, (e.clientY - b.top) * c.height / b.height]; };
+  c.onpointerdown = e => { on = true; c.setPointerCapture(e.pointerId); g.beginPath(); g.moveTo(...at(e)); };
+  c.onpointermove = e => { if (on) { g.lineTo(...at(e)); g.stroke(); inked = true; } };
+  c.onpointerup = c.onpointercancel = () => { on = false; };
+  $('clear').onclick = blank;
+}
+
+const readUrl = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
+const split = url => { const m = /^data:([^;,]*)[^,]*,(.*)$/s.exec(url); return { type: m[1], data: m[2] }; };
+
+// Some phones give no type for HEIC photos, so fall back to the file name.
+const kind = f => f.type || { heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' }[f.name.split('.').pop().toLowerCase()] || '';
+
+// Phone photos are large, so shrink them. PDFs, and photos the browser cannot open, go as they are.
+// An <img> is used because it turns a sideways phone photo the right way up.
+async function pack(id) {
+  const f = $(id).files[0];
+  if (!f) return null;
+  const type = kind(f), name = T[lang][id];
+  if (type.startsWith('image/')) {
+    const img = new Image(), url = URL.createObjectURL(f);
+    try {
+      img.src = url;
+      await img.decode();
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const k = Math.min(1, 2400 / Math.min(w, h), 6000 / Math.max(w, h)); // keeps a long screenshot readable
+      const c = document.createElement('canvas');
+      c.width = w * k; c.height = h * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return split(c.toDataURL('image/jpeg', 0.88));
+    } catch (e) { /* send the original */ } finally { URL.revokeObjectURL(url); }
+  }
+  if (!['application/pdf', 'image/jpeg', 'image/png', 'image/heic', 'image/heif'].includes(type)) throw new Error(name + T[lang].type);
+  if (f.size > 8 * 1024 * 1024) throw new Error(name + T[lang].big);
+  return { type, data: split(await readUrl(f)).data };
+}
+
+async function send() {
+  const t = T[lang], val = id => $(id).value.trim();
+  const missing = ['full', 'phone', 'ecName', 'ecRel', 'ecPhone'].filter(id => !val(id))
+    .concat(['pass', 'vevo'].filter(id => !$(id).files[0]), ['agree', 'fwis'].filter(id => !$(id).checked));
+  if (!inked) missing.push('sign');
+  if (missing.length) { $('err').textContent = t.miss + missing.map(id => t[id].replace(/<[^>]+>/g, '')).join(', '); return; }
+  $('err').textContent = '';
+  busy(true);
+  try {
+    const p = {
+      signedName: val('full'), phone: val('phone'), ecName: val('ecName'), ecRelation: val('ecRel'), ecPhone: val('ecPhone'),
+      agree: true, fwis: true, signature: split($('pad').toDataURL('image/png')),
+      passport: await pack('pass'), vevo: await pack('vevo'), food: await pack('food')
+    };
+    let r;
+    try { r = await call(API, { method: 'POST', body: JSON.stringify({ token: TOKEN, p }) }); } catch (e) { fail(t.fail); return; }
+    if (r.ok) { state = 'sent'; show(); } else fail(t.fail + r.error);
+  } catch (e) { fail(e.message); }
+}
+function busy(on) { const b = $('send'); b.disabled = on; b.dataset.t = on ? 'sending' : 'send'; b.textContent = T[lang][b.dataset.t]; }
+function fail(m) { busy(false); $('err').textContent = m; }
+
+// No cookies, so the Google accounts on the phone do not matter.
+const call = async (url, o) => (await fetch(url, { ...o, credentials: 'omit' })).json();
+
+addEventListener('hashchange', () => location.reload());
+show();
+call(API + '?t=' + encodeURIComponent(TOKEN)).then(d => { DATA = d; state = d.state; show(); }, () => { state = 'offline'; show(); });
+</script>
+</body>
+</html>
